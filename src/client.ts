@@ -25,6 +25,7 @@ import {
   EvaluationResponse,
   GenerateKeysResponse,
   IssueTokenResponse,
+  TrustLayerError,
   WebhookEndpoint,
 } from "./api/types";
 
@@ -112,8 +113,7 @@ export class TrustLayer {
       riskThreshold: options.riskThreshold,
       metadata: options.metadata,
     });
-    session.startSignalCollection();
-    return session.verifyHuman(options);
+    return this.runOneShot(session, () => session.verifyHuman(options));
   }
 
   /**
@@ -132,7 +132,7 @@ export class TrustLayer {
         text?: string;
         agentId?: string;
         ownerOrg?: string;
-        /** Override the preset. Login and payment ask for a passkey by default. */
+        /** Passkey checks currently fail explicitly as server-side WebAuthn verification is unsupported. */
         passkey?: boolean;
         /**
          * Click-the-shape, checked server-side. Defaults on for bot checks that do not open a camera.
@@ -154,32 +154,45 @@ export class TrustLayer {
       metadata: { ...options.metadata, ...(plan ? { preset: plan.preset } : {}) },
     });
 
-    if (options.text) {
-      await session.trackEvent("custom", {
-        signal_type: "message",
-        message_content: options.text,
-      });
-    }
-    if (options.agentId) {
-      await session.trackEvent("custom", {
-        agent_id: options.agentId,
-        owner_org: options.ownerOrg,
-      });
-    }
+    return this.runOneShot(session, async () => {
+      if (options.text) {
+        await session.trackEvent("custom", {
+          signal_type: "message",
+          message_content: options.text,
+        });
+      }
+      if (options.agentId) {
+        await session.trackEvent("custom", {
+          agent_id: options.agentId,
+          owner_org: options.ownerOrg,
+        });
+      }
 
-    session.startSignalCollection();
-    if (wantPasskey) {
-      await session.verifyPasskey();
-    }
-    if (wantBotChallenge) {
-      await session.runBotChallenge();
-    }
+      if (wantPasskey) {
+        const passkeyStatus = await session.verifyPasskey();
+        if (passkeyStatus !== "verified") {
+          throw new TrustLayerError(
+            "Passkey verification is unavailable until the server verifies WebAuthn proofs.",
+            501,
+            "passkey_verification_unsupported",
+            true
+          );
+        }
+      }
+      if (useMedia) {
+        if (wantBotChallenge) {
+          await session.runBotChallenge();
+        }
+        return session.verifyHuman({ ...options, modules });
+      }
 
-    if (useMedia) {
-      return session.verifyHuman({ ...options, modules });
-    }
-    session.stopSignalCollection();
-    return session.evaluate(modules);
+      session.startSignalCollection();
+      if (wantBotChallenge) {
+        await session.runBotChallenge();
+      }
+      session.stopSignalCollection();
+      return session.evaluate(modules);
+    });
   }
 
   async verifyVoice(
@@ -192,7 +205,27 @@ export class TrustLayer {
       riskThreshold: options.riskThreshold,
       metadata: options.metadata,
     });
-    return session.verifyVoice(options);
+    return this.runOneShot(session, () => session.verifyVoice(options));
+  }
+
+  private async runOneShot<T>(
+    session: TrustSession,
+    operation: () => Promise<T>
+  ): Promise<T> {
+    let operationFailed = false;
+    try {
+      return await operation();
+    } catch (error) {
+      operationFailed = true;
+      throw error;
+    } finally {
+      try {
+        await session.dispose();
+      } catch (cleanupError) {
+        if (!operationFailed) throw cleanupError;
+        this.logger.error("session cleanup failed after one-shot operation failure", cleanupError);
+      }
+    }
   }
 
   generateKeys(name: string, projectId?: string): Promise<GenerateKeysResponse> {

@@ -56,7 +56,7 @@ export function mountHumanCheck(options: MountHumanCheckOptions): HumanCheckHand
       const text = typed instanceof HTMLTextAreaElement && typed.value ? typed.value : options.text;
       const result = await tl.check({
         preset,
-        consent: options.consent ?? true,
+        consent: options.consent,
         text,
       });
       sessionId = result.session_id;
@@ -93,7 +93,7 @@ function panelHtml(label: string, media: boolean, passkey: boolean, review: bool
   const extra = media
     ? "Uses the camera and microphone on this device."
     : passkey
-      ? "Uses behavior on this page and a passkey if the browser offers one."
+      ? "Uses behavior on this page. Passkey scoring is currently unavailable."
       : "Uses behavior on this page. No camera.";
   return `
     <style>

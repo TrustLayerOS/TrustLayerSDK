@@ -85,6 +85,7 @@ export class ApiClient {
     return res;
   }
 
+  /** @deprecated Server-side WebAuthn verification is not implemented. */
   async issuePasskeyChallenge(sessionId: string): Promise<{
     session_id: string;
     challenge_id: string;

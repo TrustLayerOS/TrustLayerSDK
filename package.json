@@ -8,27 +8,31 @@
   "browser": "dist/trustlayer.iife.global.js",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
     },
     "./react": {
+      "types": "./dist/react.d.ts",
       "import": "./dist/react.mjs",
-      "require": "./dist/react.js",
-      "types": "./dist/react.d.ts"
+      "require": "./dist/react.js"
     },
     "./middleware": {
+      "types": "./dist/middleware.d.ts",
       "import": "./dist/middleware.mjs",
-      "require": "./dist/middleware.js",
-      "types": "./dist/middleware.d.ts"
+      "require": "./dist/middleware.js"
     },
     "./mobile": {
+      "types": "./dist/mobile.d.ts",
       "import": "./dist/mobile.mjs",
-      "require": "./dist/mobile.js",
-      "types": "./dist/mobile.d.ts"
+      "require": "./dist/mobile.js"
     }
   },
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -71,7 +75,7 @@
     "react": "18.2.0",
     "rimraf": "5.0.5",
     "ts-jest": "29.1.2",
-    "tsup": "8.0.2",
+    "tsup": "8.5.1",
     "typescript": "5.4.2"
   }
 }

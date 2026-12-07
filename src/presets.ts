@@ -10,7 +10,7 @@ export interface PresetPlan {
   type: SessionType;
   /** Camera and microphone. Signup, login, payment, and review stay behavior-only. */
   media: boolean;
-  /** Ask for a platform passkey when the browser supports WebAuthn. */
+  /** Request a passkey check; unsupported until the server verifies WebAuthn proofs. */
   passkey: boolean;
   label: string;
 }
@@ -29,7 +29,7 @@ export const HUMAN_PRESETS: Record<HumanPreset, PresetPlan> = {
     threats: ["bot", "fraud"],
     type: "authentication",
     media: false,
-    passkey: true,
+    passkey: false,
     label: "Login",
   },
   call: {
@@ -45,7 +45,7 @@ export const HUMAN_PRESETS: Record<HumanPreset, PresetPlan> = {
     threats: ["fraud", "bot", "anomaly"],
     type: "transaction",
     media: false,
-    passkey: true,
+    passkey: false,
     label: "Payment",
   },
   review: {

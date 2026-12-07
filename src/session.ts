@@ -96,7 +96,6 @@ export class SessionManager {
     return new TrustSession(response, this.config, this.apiClient, this.logger);
   }
 }
-
 /**
  * Represents an active trust evaluation session.
  * Handles event emission, signal collection, and score retrieval.
@@ -111,6 +110,9 @@ export class TrustSession {
   private readonly apiClient: ApiClient;
   private readonly config: TrustLayerConfig;
   private collectingSignals = false;
+  private disposed = false;
+  private disposeTask: Promise<void> | null = null;
+  private initialSignalsTask: Promise<void> | null = null;
   private honeypotFilled: () => boolean = () => false;
 
   constructor(
@@ -134,6 +136,9 @@ export class TrustSession {
     type: EventType,
     data?: Record<string, unknown>
   ): Promise<void> {
+    if (this.disposed) {
+      throw new TrustLayerError("session has been disposed", 410, "session_disposed", true);
+    }
     this.emitter.emit(type, data);
   }
 
@@ -155,56 +160,19 @@ export class TrustSession {
   }
 
   async flushEvents(): Promise<void> {
+    await this.initialSignalsTask;
     await this.emitter.flush();
   }
 
-  /**
-   * WebAuthn presence signal. Credits the session only after the server
-   * consumes a one-time challenge. Cancelled or unsupported authenticators
-   * return a status and do not throw.
-   */
+  /** Passkey scoring is disabled until the server verifies WebAuthn proofs. */
   async verifyPasskey(): Promise<"verified" | "unavailable" | "cancelled"> {
-    if (!isBrowser() || typeof PublicKeyCredential === "undefined") {
-      return "unavailable";
-    }
-    let issued: { challenge_id: string; challenge: string };
-    try {
-      issued = await this.apiClient.issuePasskeyChallenge(this.sessionId);
-    } catch {
-      return "unavailable";
-    }
-    const challenge = copyBuffer(hexToBytes(issued.challenge));
-    const userId = copyBuffer(crypto.getRandomValues(new Uint8Array(16)));
-    try {
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge,
-          rp: { name: "TrustLayer", id: location.hostname },
-          user: { id: userId, name: this.sessionId, displayName: "TrustLayer session" },
-          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-          timeout: 60_000,
-          authenticatorSelection: { userVerification: "preferred", residentKey: "discouraged" },
-          attestation: "none",
-        },
-      });
-      if (!cred || !(cred instanceof PublicKeyCredential)) return "cancelled";
-      const raw = new Uint8Array(cred.rawId);
-      let binary = "";
-      raw.forEach((b) => {
-        binary += String.fromCharCode(b);
-      });
-      await this.trackEvent("passkey_verified", {
-        challenge_id: issued.challenge_id,
-        credential_id: btoa(binary).slice(0, 88),
-      });
-      await this.emitter.flush();
-      return "verified";
-    } catch {
-      return "cancelled";
-    }
+    return "unavailable";
   }
 
   startSignalCollection(): void {
+    if (this.disposed) {
+      throw new TrustLayerError("session has been disposed", 410, "session_disposed", true);
+    }
     if (this.collectingSignals) return;
     this.collectingSignals = true;
 
@@ -215,7 +183,10 @@ export class TrustSession {
       this.honeypotFilled = installHoneypot();
     }
 
-    void this.sendInitialSignals(sigConfig);
+    const initialSignalsTask = this.sendInitialSignals(sigConfig);
+    this.initialSignalsTask = this.initialSignalsTask
+      ? Promise.all([this.initialSignalsTask, initialSignalsTask]).then(() => undefined)
+      : initialSignalsTask;
     this.logger.debug("signal collection started");
   }
 
@@ -264,17 +235,17 @@ export class TrustSession {
   }
 
   async getTrustScore(): Promise<TrustScoreResponse> {
-    await this.emitter.flush();
+    await this.flushEvents();
     return this.apiClient.getTrustScore(this.sessionId);
   }
 
   async getRiskScore(): Promise<RiskScoreResponse> {
-    await this.emitter.flush();
+    await this.flushEvents();
     return this.apiClient.getRiskScore(this.sessionId);
   }
 
   async evaluate(modules?: string[]): Promise<EvaluationResponse> {
-    await this.emitter.flush();
+    await this.flushEvents();
     return this.apiClient.evaluate(this.sessionId, modules);
   }
 
@@ -294,8 +265,9 @@ export class TrustSession {
     });
   }
 
-  /** Store a reference portrait. Match score is set only after the ML service compares crops. */
-  async enrollReference(imageB64: string): Promise<void> {
+  /** Store a reference portrait after explicit user consent. */
+  async enrollReference(imageB64: string, consented = false): Promise<void> {
+    assertMediaConsent(consented);
     await this.trackEvent("face_reference", {
       image_b64: imageB64,
       consent: true,
@@ -304,32 +276,42 @@ export class TrustSession {
   }
 
   async verifyHuman(options: VerifyHumanOptions = {}): Promise<EvaluationResponse> {
-    if (options.referenceImageB64) {
-      await this.enrollReference(options.referenceImageB64);
+    const attached = Boolean(options.source);
+    const liveness = attached ? options.liveness === true : options.liveness !== false;
+    const video = options.video !== false;
+    const audio = options.audio !== false;
+    const hasReferenceAudio = Boolean(options.referenceAudioPcm?.length);
+    const requiresMediaConsent =
+      liveness || video || audio || Boolean(options.referenceImageB64) || hasReferenceAudio;
+
+    let consented = options.consent === true;
+    if (options.consent === undefined && options.onConsent) {
+      consented = !!(await options.onConsent());
     }
-    if (options.referenceAudioPcm && options.referenceAudioPcm.length > 0) {
+    if (
+      options.consent === undefined &&
+      !options.onConsent &&
+      isBrowser() &&
+      requiresMediaConsent
+    ) {
+      consented = window.confirm(
+        "TrustLayer will process the biometric media you provide for this check. Features are scored; raw media is not stored."
+      );
+    }
+    if (requiresMediaConsent) {
+      assertMediaConsent(consented);
+    }
+
+    this.startSignalCollection();
+    if (options.referenceImageB64) {
+      await this.enrollReference(options.referenceImageB64, consented);
+    }
+    if (hasReferenceAudio) {
       await this.trackEvent("speaker_reference", {
         audio_pcm: options.referenceAudioPcm,
         sample_rate: options.sampleRate ?? 16000,
         consent: true,
       });
-    }
-    const attached = Boolean(options.source);
-    const liveness = attached ? options.liveness === true : options.liveness !== false;
-    const video = options.video !== false;
-    const audio = options.audio !== false;
-
-    let consented = options.consent === true;
-    if (!consented && options.onConsent) {
-      consented = !!(await options.onConsent());
-    }
-    if (!consented && isBrowser() && (liveness || video || audio)) {
-      consented = window.confirm(
-        "TrustLayer will use your camera and microphone to check you are a live human. Features are scored; raw video is not stored."
-      );
-    }
-    if (liveness || video || audio) {
-      assertMediaConsent(consented);
     }
 
     if (liveness) {
@@ -428,10 +410,22 @@ export class TrustSession {
   }
 
   async complete(): Promise<EvaluationResponse> {
+    await this.dispose();
+    return this.apiClient.completeSession(this.sessionId);
+  }
+
+  dispose(): Promise<void> {
+    if (this.disposeTask) return this.disposeTask;
+    this.disposed = true;
     this.stopSignalCollection();
+    this.disposeTask = this.finishDispose();
+    return this.disposeTask;
+  }
+
+  private async finishDispose(): Promise<void> {
+    await this.initialSignalsTask;
     this.emitter.emit("session_ended", {});
     await this.emitter.destroy();
-    return this.apiClient.completeSession(this.sessionId);
   }
 
   private async sendInitialSignals(
@@ -477,19 +471,4 @@ export class TrustSession {
       }
     }
   }
-}
-
-function hexToBytes(hex: string): Uint8Array {
-  const clean = hex.trim();
-  const out = new Uint8Array(Math.floor(clean.length / 2));
-  for (let i = 0; i < out.length; i++) {
-    out[i] = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-  }
-  return out;
-}
-
-function copyBuffer(bytes: Uint8Array): ArrayBuffer {
-  const copy = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(copy).set(bytes);
-  return copy;
 }

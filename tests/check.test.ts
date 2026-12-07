@@ -28,7 +28,7 @@ describe("threat presets", () => {
 
   it("covers signup login call payment and review without forcing a camera except call", () => {
     expect(HUMAN_PRESETS.signup.media).toBe(false);
-    expect(HUMAN_PRESETS.login.passkey).toBe(true);
+    expect(HUMAN_PRESETS.login.passkey).toBe(false);
     expect(HUMAN_PRESETS.login.type).toBe("authentication");
     expect(HUMAN_PRESETS.call.media).toBe(true);
     expect(HUMAN_PRESETS.call.threats).toEqual(["human"]);

@@ -1,7 +1,8 @@
 /**
  * React Native / WebView shell.
- * Native camera frames are imageB64. Native passkeys use passkeyChallenge()
- * then check({ passkey }). This is the mobile contract; it is not a Swift or Kotlin UI kit.
+ * The native app must obtain consent before sending biometric data. Passkey
+ * scoring remains unsupported until the server verifies WebAuthn proofs. This
+ * bridge is not a Swift or Kotlin UI kit.
  */
 import { createMobileClient } from "../src/mobile";
 
@@ -15,5 +16,5 @@ export async function checkLogin(userId: string) {
 }
 
 export async function checkCallFrame(userId: string, imageB64: string) {
-  return mobile.check({ preset: "call", userId, imageB64 });
+  return mobile.check({ preset: "call", userId, imageB64, consent: true });
 }

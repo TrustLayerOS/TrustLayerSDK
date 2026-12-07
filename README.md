@@ -269,7 +269,9 @@ Prefer server-issued challenges (`issueLivenessChallenge`); the SDK falls back t
 
 ## Evaluation response
 
-Act on `recommendation`. Treat probabilities as calibrated **session** scores, not personhood.
+Act on `recommendation`. Treat probabilities as experimental session signals,
+not calibrated probabilities or personhood. Validate thresholds on
+representative data before using scores to make high-impact decisions.
 
 ```ts
 interface EvaluationResponse {
@@ -286,6 +288,18 @@ interface EvaluationResponse {
   field_provenance?: { field: string; source: string; note: string }[]
 }
 ```
+
+### Mobile consent and passkey support
+
+The mobile bridge has no native consent UI. Set `consent: true` only after the
+host application has obtained the user's consent whenever the check includes
+images, motion, audio, or reference audio. Checks that include biometric data
+without this explicit flag are rejected. Passkey scoring is currently
+unsupported: login/payment presets do not request it by default, and explicit
+passkey requests fail rather than crediting unverified client events.
+
+The Swift/Kotlin platform surfaces are experimental and are not built or
+integration-tested by the current CI workflow.
 
 | Recommendation | Typical product action |
 |---|---|
@@ -540,7 +554,7 @@ GPU webcam demo (OS, not this package): `ml/run_demo.ps1` → http://127.0.0.1:8
 | | |
 |---|---|
 | **SDK surface** | Real — sessions, events, evaluate, React, middleware |
-| **Scores** | Produced by TrustLayerOS (OSS ONNX media + calibrated tabular / heuristics) |
+| **Scores** | Produced by TrustLayerOS (OSS ONNX media + tabular/heuristic signals; calibration depends on representative evaluation data) |
 | **v0.1** | Pilot integrations — do not claim personhood ROC or bank-scale production from the client alone |
 
 **Claim:** client SDK for continuous session authenticity.  
