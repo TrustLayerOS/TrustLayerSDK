@@ -37,7 +37,7 @@ export interface TrustLayerConfig {
   debug?: boolean;
   /** Signal collection configuration */
   signalCollection?: SignalCollectionConfig;
-  /** Request timeout in milliseconds (default: 5000) */
+  /** Request timeout in milliseconds (default: 20000) */
   timeout?: number;
 }
 

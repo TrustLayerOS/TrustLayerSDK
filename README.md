@@ -79,6 +79,12 @@ TrustLayer is the **session authenticity** layer: capture signals → score → 
 npm install @trustlayer/sdk
 ```
 
+For CommonJS projects:
+
+```js
+const { TrustLayer } = require("@trustlayer/sdk");
+```
+
 ```bash
 pip install trustlayer
 ```
@@ -443,7 +449,7 @@ Prefer `session.complete()` when the video check ends (fires `session.completed`
 | `apiKey` | string | — | **Required** |
 | `apiUrl` | string | `https://api.trustlayer.dev` | TrustLayerOS base URL |
 | `timeout` | number | `20000` | Request timeout (ms) |
-| `debug` | boolean | `false` | Verbose logs |
+| `debug` | boolean | `false` | Logs request method/path/status and event type/count; payloads are never logged |
 | `modules` | `TrustModule[]` | — | Default modules for new sessions |
 | `signalCollection.device` | boolean | `true` | |
 | `signalCollection.behavior` | boolean | `true` | |
@@ -451,6 +457,8 @@ Prefer `session.complete()` when the video check ends (fires `session.completed`
 | `signalCollection.identity` | boolean | `true` | |
 
 Headers sent automatically: `Authorization: Bearer …`, `X-TrustLayer-SDK: js/0.1.0`, `X-TrustLayer-Nonce`, and `X-TrustLayer-Biometric: 1` on biometric posts.
+
+Automatic retries are limited to safe `GET` requests. Write requests are not retried because the server may have applied them even if the response was lost.
 
 ---
 
@@ -466,12 +474,15 @@ Browser IIFE build: `dist/trustlayer.iife.global.js` → global `TrustLayerSDK.T
 
 Build: `tsup` → ESM + CJS + TypeScript declarations.
 
+For static-site page analytics, call `trackPageView(location.pathname, referrerOrigin)` on each page. This records the path and optional referrer origin separately from trust sessions and does not create a visitor identifier.
+
 ---
 
 ## Privacy
 
 - **Consent:** media paths require `consent: true` or a successful `onConsent()`; otherwise the SDK prompts or throws `consent_required`.
 - **Data minimization:** prefer forensic **features** and short sampled windows over continuous raw recording.
+- **Debug logging:** request, response, and event payloads are not written to debug logs.
 - **Server control:** TrustLayerOS can strip `image_b64` / `audio_b64` after scoring and enforce retention / DSAR.
 - **Keys:** never ship `tl_secret_…` to the browser.
 
@@ -505,6 +516,7 @@ This package is a thin, typed client over TrustLayerOS REST:
 
 | SDK method | HTTP |
 |---|---|
+| `trackPageView` | `POST /v1/pageviews` |
 | `createSession` | `POST /v1/sessions` |
 | `trackEvent` / batch | `POST /v1/events` · `/events/batch` |
 | `issueLivenessChallenge` | `POST /v1/sessions/:id/liveness/challenge` |

@@ -6,6 +6,8 @@
  * Defaults: API http://127.0.0.1:8080, demo public key.
  */
 
+import { TrustLayer } from "../src/client";
+
 const E2E = process.env.TRUSTLAYER_E2E === "1";
 const API = (process.env.TRUSTLAYER_API_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
 const KEY =
@@ -35,9 +37,50 @@ async function api<T = Record<string, unknown>>(
 }
 
 const describeE2E = E2E ? describe : describe.skip;
+const itWithConfiguredKey = process.env.TRUSTLAYER_PUBLIC_KEY ? it : it.skip;
 
 describeE2E("SDK live against TrustLayerOS", () => {
   jest.setTimeout(60_000);
+
+  itWithConfiguredKey("reports the project bound to the browser API key", async () => {
+    const client = TrustLayer.initialize({ apiKey: KEY, apiUrl: API });
+    const project = await client.getIntegrationInfo();
+
+    expect(project.id).toMatch(/^proj_/);
+    expect(project.name).toBeTruthy();
+  });
+
+  itWithConfiguredKey("attributes sessions to the key project and blocks cross-project queries", async () => {
+    const project = await api<{ id: string }>("GET", "/v1/integration");
+    const session = await api<{ id: string; project_id: string }>("POST", "/v1/sessions", {
+      type: "user_verification",
+      modules: ["bot"],
+      metadata: { source: "sdk-e2e", scene: "project_scope" },
+    });
+
+    expect(session.status).toBe(201);
+    expect(session.json.project_id).toBe(project.json.id);
+
+    const mismatchedSessionList = await api("GET", "/v1/sessions?project_id=proj_not_this_key");
+    expect(mismatchedSessionList.status).toBe(403);
+
+    const mismatchedEventList = await api("GET", "/v1/events?project_id=proj_not_this_key");
+    expect(mismatchedEventList.status).toBe(403);
+
+    const event = await api("POST", "/v1/events", {
+      session_id: session.json.id,
+      type: "custom",
+      data: { action: "project_scope_test" },
+    });
+    expect(event.status).toBe(202);
+
+    const sessionEvents = await api<{ count: number }>(
+      "GET",
+      `/v1/sessions/${session.json.id}/events`
+    );
+    expect(sessionEvents.status).toBe(200);
+    expect(sessionEvents.json.count).toBe(1);
+  });
 
   it("creates a session, batches events, and evaluates like verifyHuman", async () => {
     const session = await api<{ id: string }>("POST", "/v1/sessions", {

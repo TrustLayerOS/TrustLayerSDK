@@ -38,7 +38,7 @@ export class EventEmitter {
     };
 
     this.queue.push(event);
-    this.logger.debug(`event queued: ${type}`, event);
+    this.logger.debug(`event queued: ${type}`);
 
     if (this.queue.length >= BATCH_SIZE) {
       void this.flush();

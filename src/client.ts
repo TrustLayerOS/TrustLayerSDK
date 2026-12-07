@@ -82,6 +82,15 @@ export class TrustLayer {
     return this.sessionManager.create(options);
   }
 
+  async getIntegrationInfo(): Promise<{ id: string; name: string }> {
+    return this.apiClient.getIntegrationInfo();
+  }
+
+  /** Record a page path and optional referrer origin without creating a trust session. */
+  async trackPageView(path: string, referrerOrigin?: string): Promise<{ accepted: boolean }> {
+    return this.apiClient.trackPageView(path, referrerOrigin);
+  }
+
   /**
    * Resumes an existing session by ID.
    */

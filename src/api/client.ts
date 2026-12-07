@@ -35,6 +35,17 @@ export class ApiClient {
     return this.request<CreateSessionResponse>("POST", "/v1/sessions", req);
   }
 
+  async getIntegrationInfo(): Promise<{ id: string; name: string }> {
+    return this.request<{ id: string; name: string }>("GET", "/v1/integration");
+  }
+
+  async trackPageView(path: string, referrerOrigin?: string): Promise<{ accepted: boolean }> {
+    return this.request<{ accepted: boolean }>("POST", "/v1/pageviews", {
+      path,
+      referrer_origin: referrerOrigin,
+    });
+  }
+
   async getSession(sessionId: string): Promise<CreateSessionResponse> {
     return this.request<CreateSessionResponse>("GET", `/v1/sessions/${sessionId}`);
   }
@@ -175,8 +186,10 @@ export class ApiClient {
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
 
-    this.logger.debug(`${method} ${path}`, body ?? "");
+    this.logger.debug(`${method} ${path}`);
 
+    // A write may have succeeded even if its response was lost; only retry safe reads.
+    const attempts = method.toUpperCase() === "GET" ? 2 : 1;
     return retry(
       async () => {
         const controller = new AbortController();
@@ -199,8 +212,6 @@ export class ApiClient {
             body: body !== undefined ? JSON.stringify(body) : undefined,
             signal: controller.signal,
           });
-
-          clearTimeout(timer);
 
           if (!res.ok) {
             let errorData: ApiError = {
@@ -232,14 +243,13 @@ export class ApiClient {
           }
 
           const data = (await res.json()) as T;
-          this.logger.debug(`${method} ${path} → 200`, data);
+          this.logger.debug(`${method} ${path} → ${res.status}`);
           return data;
-        } catch (err) {
+        } finally {
           clearTimeout(timer);
-          throw err;
         }
       },
-      2,
+      attempts,
       500
     );
   }
