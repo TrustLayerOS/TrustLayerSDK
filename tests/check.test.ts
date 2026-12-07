@@ -20,6 +20,12 @@ describe("threat presets", () => {
     expect(needsMedia(["voice"])).toBe(true);
   });
 
+  it("maps marketplace checks to the transaction module without media", () => {
+    expect(modulesForThreats(["marketplace"])).toEqual(["marketplace"]);
+    expect(sessionTypeForThreats(["marketplace"])).toBe("transaction");
+    expect(needsMedia(["marketplace"])).toBe(false);
+  });
+
   it("covers signup login call payment and review without forcing a camera except call", () => {
     expect(HUMAN_PRESETS.signup.media).toBe(false);
     expect(HUMAN_PRESETS.login.passkey).toBe(true);

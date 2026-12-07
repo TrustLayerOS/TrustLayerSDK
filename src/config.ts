@@ -6,7 +6,8 @@ export type TrustModule =
   | "deepfake"
   | "anomaly"
   | "spam"
-  | "agent";
+  | "agent"
+  | "marketplace";
 
 export type SessionType =
   | "user_verification"

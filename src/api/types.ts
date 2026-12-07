@@ -124,6 +124,15 @@ export interface EvaluationModules {
     recommendation: string;
     signals: string[];
   };
+  marketplace?: {
+    implementation?: string;
+    trust_score: number;
+    role: "buyer" | "seller" | "unknown";
+    recommendation: "verified_buyer" | "verified_seller" | "monitor" | "review" | "block";
+    risk_factors: string[];
+    fraud_probability: number;
+    review_integrity: number;
+  };
 }
 
 /** How a top-level evaluate field was produced (onnx / calibrated_tabular / rule / heuristic_fallback). */

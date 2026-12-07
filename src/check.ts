@@ -11,6 +11,7 @@ export type Threat =
   | "agent"
   | "fraud"
   | "anomaly"
+  | "marketplace"
   | "ai";
 
 export function modulesForThreats(threats: Threat[]): TrustModule[] {
@@ -46,6 +47,9 @@ export function modulesForThreats(threats: Threat[]): TrustModule[] {
       case "anomaly":
         set.add("anomaly");
         break;
+      case "marketplace":
+        set.add("marketplace");
+        break;
       case "ai":
         set.add("interview");
         set.add("spam");
@@ -58,7 +62,7 @@ export function modulesForThreats(threats: Threat[]): TrustModule[] {
 
 export function sessionTypeForThreats(threats: Threat[]): SessionType {
   if (threats.includes("agent")) return "agent";
-  if (threats.includes("fraud")) return "transaction";
+  if (threats.includes("fraud") || threats.includes("marketplace")) return "transaction";
   if (threats.includes("spam") && !threats.includes("human") && !threats.includes("deepfake")) {
     return "user_verification";
   }

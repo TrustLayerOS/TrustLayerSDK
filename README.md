@@ -151,7 +151,13 @@ await tl.check({ threats: ["human"], consent: true })
 await tl.check({ threats: ["voice"], source: audioEl, consent: true })
 await tl.check({ threats: ["bot"] })
 await tl.check({ threats: ["fraud", "anomaly"] })
+await tl.check({
+  threats: ["marketplace"],
+  metadata: { marketplace_role: "seller" },
+})
 ```
+
+Marketplace checks are opt-in and do not request camera or microphone access. `marketplace_role` accepts `buyer` or `seller`; it defaults to `buyer`. The evaluation returns a heuristic `modules.marketplace` recommendation and can escalate the top-level recommendation to `monitor`, `review`, or `block`.
 
 ### Server-side (no webcam)
 
