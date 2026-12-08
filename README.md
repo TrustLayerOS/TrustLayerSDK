@@ -2,7 +2,7 @@
 
 **The client for collecting and evaluating session-risk signals.**
 
-TrustLayer SDK captures consent-aware session signals (behavior, device, network, and optional camera/microphone inputs), sends them to **TrustLayerOS**, and returns a policy recommendation: **allow · monitor · verify · review · block**.
+TrustLayer SDK captures consent-aware session signals (behavior, device, network, and optional camera/microphone inputs), sends them to **TrustLayerOS**, and returns a policy recommendation: **allow · monitor · verify · review · restrict · block**.
 
 Recommendations depend on available signals, model versions, and customer policy. They are not proof of identity or personhood and should not be treated as calibrated probabilities unless validated for the intended use case.
 
@@ -36,6 +36,7 @@ Your app  →  TrustLayer SDK  →  TrustLayerOS (/v1/sessions · /v1/events · 
 | **Surfaces** | TypeScript / ESM+CJS · React · Express/Next middleware · Browser IIFE · Python |
 
 CI tests the JavaScript package on Node 22, 24, and 26, and the Python package on Python 3.11–3.14. Other runtimes are not claimed as tested.
+See [SDK support policy](SUPPORT.md) for platform limitations, release compatibility, and deprecation guidance.
 
 ---
 
@@ -281,15 +282,20 @@ interface EvaluationResponse {
   human_probability: number
   deepfake_risk: number
   integrity_score: number
-  recommendation: "allow" | "monitor" | "verify" | "review" | "block"
+  recommendation: "allow" | "monitor" | "verify" | "review" | "restrict" | "block"
   reasons: string[]
   confidence: number
   trust_score: { /* … */ }
   risk_score: { /* … */ }
   modules?: { interview?, deepfake?, bot?, fraud?, anomaly?, … }
   field_provenance?: { field: string; source: string; note: string }[]
+  shadow_scores?: Record<string, unknown>
 }
 ```
+
+The Python SDK uses the same recommendation values and exposes provenance and
+shadow-score metadata. See the [TrustLayerOS evaluation contract](https://github.com/TrustLayerOS/TrustLayerOS/blob/feet-improvement/docs/evaluation-contract.md)
+for field meanings and missing-signal limitations.
 
 ### Mobile consent and passkey support
 

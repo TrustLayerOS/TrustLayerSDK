@@ -75,7 +75,7 @@ story.append(Paragraph(
 ))
 story.append(Paragraph(
     "The SDK can collect behavior, device, and network signals plus optional media when the user has given consent. "
-    "TrustLayerOS returns a policy recommendation (<b>allow · monitor · verify · review · block</b>) with signal "
+    "TrustLayerOS returns a policy recommendation (<b>allow · monitor · verify · review · restrict · block</b>) with signal "
     "and model provenance. Fields such as <i>human_probability</i> are not calibrated probabilities unless "
     "validated for the customer's intended use. Remote interview/session review is one use-case hypothesis, not a "
     "proven market wedge; any expansion depends on customer evidence.",

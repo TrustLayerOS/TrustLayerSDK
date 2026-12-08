@@ -60,7 +60,7 @@ def check_user_for_bot(user_id: str, is_suspicious: bool = False) -> None:
 
         print("─── Bot Detection Result ─────────────────────────────")
         print(f"  Bot Probability  : {result.bot_probability:.1%}")
-        print(f"  Human Probability: {result.human_probability:.1%}")
+        print(f"  Session Signal Score (0-1): {result.human_probability:.3f}")
         print(f"  Is Bot           : {'YES ⚠' if result.is_bot else 'NO ✓'}")
         print(f"  Confidence       : {result.confidence:.0%}")
         if result.signals:

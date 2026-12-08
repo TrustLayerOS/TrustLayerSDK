@@ -135,7 +135,7 @@ export interface EvaluationModules {
   };
 }
 
-/** How a top-level evaluate field was produced (onnx / calibrated_tabular / rule / heuristic_fallback). */
+/** Source label for a top-level evaluate field; see the OS evaluation contract for current labels. */
 export interface FieldProvenance {
   field: string;
   source: string;

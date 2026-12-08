@@ -114,6 +114,13 @@ class EvaluationModules(BaseModel):
     anomaly: Optional[dict[str, Any]] = None
     spam: Optional[dict[str, Any]] = None
     agent: Optional[dict[str, Any]] = None
+    marketplace: Optional[dict[str, Any]] = None
+
+
+class FieldProvenance(BaseModel):
+    field: str
+    source: str
+    note: str
 
 
 class EvaluationResponse(BaseModel):
@@ -121,7 +128,7 @@ class EvaluationResponse(BaseModel):
     human_probability: float = 0
     deepfake_risk: float = 0
     integrity_score: float = 0
-    recommendation: Literal["allow", "monitor", "verify", "review", "block"]
+    recommendation: Literal["allow", "monitor", "verify", "review", "restrict", "block"]
     reasons: list[str] = Field(default_factory=list)
     confidence: float = 0
     trust_score: TrustScoreResponse
@@ -129,6 +136,8 @@ class EvaluationResponse(BaseModel):
     explanation: list[str] = Field(default_factory=list)
     policy_actions: Optional[list[str]] = None
     modules: Optional[EvaluationModules] = None
+    field_provenance: Optional[list[FieldProvenance]] = None
+    shadow_scores: Optional[dict[str, Any]] = None
     created_at: Optional[str] = None
 
 

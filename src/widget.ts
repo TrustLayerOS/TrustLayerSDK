@@ -60,7 +60,7 @@ export function mountHumanCheck(options: MountHumanCheckOptions): HumanCheckHand
         text,
       });
       sessionId = result.session_id;
-      setStatus(status, `${result.recommendation} · human ${Math.round(result.human_probability * 100)}%`);
+      setStatus(status, `${result.recommendation} · session signal ${Math.round(result.human_probability * 100)}/100`);
       options.onResult?.(result);
     } catch (err) {
       setStatus(status, err instanceof Error ? err.message : "check failed");

@@ -31,6 +31,7 @@
   "files": [
     "dist",
     "README.md",
+    "SUPPORT.md",
     "LICENSE"
   ],
   "publishConfig": {

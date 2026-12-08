@@ -21,6 +21,7 @@ from .session import TrustSession
 from .models import (
     TrustScoreResponse,
     RiskScoreResponse,
+    FieldProvenance,
     EvaluationResponse,
     CreateSessionResponse,
     SendEventResponse,
@@ -47,6 +48,7 @@ __all__ = [
     "TrustSession",
     "TrustScoreResponse",
     "RiskScoreResponse",
+    "FieldProvenance",
     "EvaluationResponse",
     "CreateSessionResponse",
     "SendEventResponse",
