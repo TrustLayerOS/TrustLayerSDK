@@ -7,7 +7,7 @@ name = "trustlayer"
 version = "0.1.0"
 description = "TrustLayer SDK — trust infrastructure for the AI-native internet"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 keywords = ["trust", "fraud", "deepfake", "bot-detection", "security", "ai"]
 authors = [{ name = "TrustLayer" }]
@@ -20,7 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.1.0",
-    "pytest-asyncio>=0.23.5",
+    "pytest-asyncio>=0.24.0",
     "respx>=0.21.1",
 ]
 
@@ -29,3 +29,4 @@ packages = ["trustlayer"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

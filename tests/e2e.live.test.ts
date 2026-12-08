@@ -42,6 +42,49 @@ const itWithConfiguredKey = process.env.TRUSTLAYER_PUBLIC_KEY ? it : it.skip;
 describeE2E("SDK live against TrustLayerOS", () => {
   jest.setTimeout(60_000);
 
+  it("creates, records, and evaluates a session through the SDK client", async () => {
+    const client = TrustLayer.initialize({
+      apiKey: KEY,
+      apiUrl: API,
+      signalCollection: {
+        device: false,
+        behavior: false,
+        network: false,
+        identity: false,
+      },
+    });
+    const project = await client.getIntegrationInfo();
+    const session = await client.createSession({
+      type: "user_verification",
+      modules: ["bot"],
+      metadata: { source: "sdk-live-e2e", scene: "published-client" },
+    });
+
+    await session.trackEvent("custom", { action: "published_sdk_live_e2e" });
+    const result = await session.evaluate(["bot"]);
+
+    expect(result.session_id).toBe(session.sessionId);
+    expect(["allow", "monitor", "verify", "review", "restrict", "block"]).toContain(
+      result.recommendation
+    );
+    expect(result.field_provenance?.length).toBeGreaterThan(0);
+
+    const events = await api<{ count: number }>(
+      "GET",
+      `/v1/sessions/${session.sessionId}/events`
+    );
+    expect(events.status).toBe(200);
+    expect(events.json.count).toBeGreaterThanOrEqual(1);
+
+    const logs = await api<{
+      logs: Array<{ project_id: string; route: string }>;
+    }>("GET", "/v1/logs?limit=100");
+    expect(logs.status).toBe(200);
+    expect(logs.json.logs.length).toBeGreaterThan(0);
+    expect(logs.json.logs.every((entry) => entry.project_id === project.id)).toBe(true);
+    expect(logs.json.logs.map((entry) => entry.route)).toContain("/v1/evaluate");
+  });
+
   itWithConfiguredKey("reports the project bound to the browser API key", async () => {
     const client = TrustLayer.initialize({ apiKey: KEY, apiUrl: API });
     const project = await client.getIntegrationInfo();

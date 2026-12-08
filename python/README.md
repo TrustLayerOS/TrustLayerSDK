@@ -23,7 +23,7 @@ Python cannot open a webcam. Capture JPEG / PCM in your app, pass them in, and e
 pip install trustlayer
 ```
 
-Requires Python 3.9+ · `httpx` · `pydantic` v2.
+Requires Python 3.11+ · `httpx` · `pydantic` v2. CI currently tests Python 3.11–3.14.
 
 ## Webhooks
 

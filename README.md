@@ -1,10 +1,10 @@
 # TrustLayer SDK
 
-**The client you call before you trust the other side.**
+**The client for collecting and evaluating session-risk signals.**
 
-TrustLayer SDK captures session signals (behavior, device, network, camera, microphone), sends them to **TrustLayerOS**, and returns a decision your product can enforce: **allow · monitor · verify · review · block**.
+TrustLayer SDK captures consent-aware session signals (behavior, device, network, and optional camera/microphone inputs), sends them to **TrustLayerOS**, and returns a policy recommendation: **allow · monitor · verify · review · block**.
 
-It proves whether *this* session looks like a live human — not a deepfake, replay, or empty bot — without turning your app into a KYC vendor or a CAPTCHA.
+Recommendations depend on available signals, model versions, and customer policy. They are not proof of identity or personhood and should not be treated as calibrated probabilities unless validated for the intended use case.
 
 ```ts
 import TrustLayer from "@trustlayer/sdk"
@@ -30,10 +30,12 @@ Your app  →  TrustLayer SDK  →  TrustLayerOS (/v1/sessions · /v1/events · 
 |---|---|
 | **npm** | `@trustlayer/sdk` `0.1.0` |
 | **PyPI** | `trustlayer` `0.1.0` |
-| **Node** | ≥ 18 |
-| **Python** | ≥ 3.9 |
+| **Node** | ≥ 22 |
+| **Python** | ≥ 3.11 |
 | **License** | MIT |
 | **Surfaces** | TypeScript / ESM+CJS · React · Express/Next middleware · Browser IIFE · Python |
+
+CI tests the JavaScript package on Node 22, 24, and 26, and the Python package on Python 3.11–3.14. Other runtimes are not claimed as tested.
 
 ---
 
@@ -63,13 +65,13 @@ Your app  →  TrustLayer SDK  →  TrustLayerOS (/v1/sessions · /v1/events · 
 
 ## Why this exists
 
-| Existing tool | What it proves | Gap |
+| Category | Typical scope | TrustLayer boundary |
 |---|---|---|
-| CAPTCHA / Turnstile | Cheap bots at the edge | Not live video authenticity |
-| Persona / Onfido | Document identity once | Not continuous during the call |
-| Worldcoin-style PoP | Unique personhood | Different category — not session risk |
+| Edge bot controls | Focus on automated traffic | Not a complete session-risk evaluation |
+| Document verification | Can support onboarding identity checks | Does not evaluate ongoing session signals |
+| Proof-of-personhood systems | Aim to establish uniqueness | TrustLayer does not establish unique personhood |
 
-TrustLayer is the **session authenticity** layer: capture signals → score → decide. Use it for interviews, onboarding calls, high-risk transactions, and agent interactions.
+TrustLayer is a **session-risk signals** layer: capture consented signals → evaluate → apply customer policy. These category distinctions are positioning hypotheses, not a completed competitor or market study. Interviews, onboarding calls, transactions, and agent interactions are potential use cases that require customer-specific validation.
 
 ---
 

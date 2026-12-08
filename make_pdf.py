@@ -46,8 +46,8 @@ story = []
 story.append(Paragraph("TrustLayer", title_s))
 story.append(Spacer(1, 2))
 story.append(Paragraph(
-    "The API apps call to know if the other side is a real human — not a deepfake, bot, or "
-    "synthetic identity — without forcing users to give up privacy.",
+    "TrustLayer provides APIs and SDKs for evaluating consent-aware session-risk signals. "
+    "Recommendations depend on available evidence and are not proof of identity or humanity.",
     subtitle_s,
 ))
 story.append(Spacer(1, 4))
@@ -56,39 +56,38 @@ story.append(HRFlowable(width="100%", thickness=2, color=ACCENT, spaceAfter=6))
 # ---------- The problem / What we're solving ----------
 story.append(Paragraph("What we're solving", h2_s))
 story.append(Paragraph(
-    "The internet was built on assumptions AI has broken: a face, a voice, a conversation, an account — none "
-    "of these prove humanity anymore. Generative AI has driven the cost of impersonating a human toward zero: "
-    "deepfakes, voice clones, synthetic reviews, AI-assisted interviews, and automated fraud are now cheap and "
-    "scalable. Today's trust tools are fragmented point solutions — CAPTCHA stops cheap bots, KYC verifies a "
-    "document once, fraud tools flag transactions after the fact. None answer the question applications actually "
-    "need, continuously: <i>\"Can I trust this session, right now?\"</i> TrustLayer exists to build that missing "
-    "trust infrastructure layer for the AI-native internet.",
+    "Generative AI has made synthetic media and impersonation tools more accessible, increasing the need to "
+    "review risk signals across digital interactions. Many products focus on a specific stage or signal. "
+    "TrustLayer's hypothesis is that some product teams need a configurable, session-level view that combines "
+    "available signals and preserves their provenance. The size and urgency of this need must be validated with "
+    "buyers before it is treated as an established market.",
     body_s,
 ))
 
 # ---------- The product ----------
 story.append(Paragraph("The product", h2_s))
 story.append(Paragraph(
-    "TrustLayer is two pieces: <b>TrustLayerOS</b>, the production control plane that scores whether a digital "
-    "session is a live human — not a deepfake, replay, empty bot, or synthetic identity — and <b>TrustLayerSDK</b>, "
-    "the client you call before you trust the other side.",
+    "TrustLayer is two pieces: <b>TrustLayerOS</b>, a pilot-stage service that evaluates available session-risk "
+    "signals under customer policy, and <b>TrustLayerSDK</b>, a client for collecting consent-aware signals and "
+    "submitting them for evaluation. It does not establish identity, unique personhood, or that a participant is "
+    "human.",
     body_s,
 ))
 story.append(Paragraph(
-    "The SDK captures session signals (behavior, device, network, camera, microphone under user consent), sends "
-    "them to TrustLayerOS, and returns a decision your product can enforce: <b>allow · monitor · verify · review · "
-    "block</b>, with <i>human_probability</i>, <i>deepfake_risk</i>, and <i>integrity_score</i>. The first wedge is "
-    "interview / live-call authenticity — prove the person on the call is the real candidate, live and unassisted — "
-    "then expand to transactions, fraud, bots, and AI agents.",
+    "The SDK can collect behavior, device, and network signals plus optional media when the user has given consent. "
+    "TrustLayerOS returns a policy recommendation (<b>allow · monitor · verify · review · block</b>) with signal "
+    "and model provenance. Fields such as <i>human_probability</i> are not calibrated probabilities unless "
+    "validated for the customer's intended use. Remote interview/session review is one use-case hypothesis, not a "
+    "proven market wedge; any expansion depends on customer evidence.",
     body_s,
 ))
 
 # How it works (three mini columns)
 story.append(Spacer(1, 2))
 hw = Table([
-    [Paragraph("<b>1 · Capture</b><br/>SDK collects behavior, device, network, media signals with consent", body_s),
-     Paragraph("<b>2 · Score</b><br/>TrustLayerOS runs trust + risk engines across interview, deepfake, bot, fraud, anomaly modules", body_s),
-     Paragraph("<b>3 · Decide</b><br/>Policy engine returns allow / monitor / verify / review / block with field provenance", body_s)],
+    [Paragraph("<b>1 · Capture</b><br/>Collect configured signals; request consent before optional media", body_s),
+     Paragraph("<b>2 · Evaluate</b><br/>TrustLayerOS applies current models and rules with field provenance", body_s),
+     Paragraph("<b>3 · Respond</b><br/>Customer policy returns a recommendation; uncertain or missing evidence needs review", body_s)],
 ], colWidths=[(PAGE_W - 2*MARGIN - 12)/3]*3)
 hw.setStyle(TableStyle([
     ("BACKGROUND", (0,0), (-1,-1), LIGHT),
@@ -102,22 +101,20 @@ story.append(hw)
 # ---------- Why now ----------
 story.append(Paragraph("Why now", h2_s))
 story.append(Paragraph(
-    "Generative AI and autonomous agents have changed the economics of deception: convincing fraud no longer needs "
-    "expertise or resources — it scales. Video and voice are approaching human-level realism, so traditional trust "
-    "signals are unreliable. Just as SSL secured websites, cloud secured infrastructure, and identity providers "
-    "secured authentication, the next decade needs a layer that secures digital interactions. TrustLayer is that "
-    "layer — privacy-first (consent, data minimization, features over raw recording), developer-first (simple API, "
-    "open-source SDKs in TypeScript and Python), and built for continuous trust, not one-time IDV.",
+    "Generative tools can lower barriers to impersonation and increase the volume of interactions teams must review. "
+    "TrustLayer is exploring whether a developer-first API, configurable policies, and consent-aware signal handling "
+    "can help a specific buyer make that review more useful. The product remains pilot-stage; model performance, "
+    "customer outcomes, and production service levels must be demonstrated before broader claims are made.",
     body_s,
 ))
 
 # ---------- Differentiation ----------
-story.append(Paragraph("Not KYC. Not CAPTCHA. Not proof-of-personhood.", h2_s))
+story.append(Paragraph("Complements existing controls; does not replace identity proof.", h2_s))
 diff = Table([
-    [Paragraph("CAPTCHA / Turnstile", body_s), Paragraph("Stops cheap bots at the edge — not live video authenticity", small_s)],
-    [Paragraph("Persona / Onfido", body_s), Paragraph("Verifies a document once — not continuous during the call", small_s)],
-    [Paragraph("Worldcoin-style PoP", body_s), Paragraph("Proves unique personhood — not session risk", small_s)],
-    [Paragraph("TrustLayer", body_s), Paragraph("Continuous multi-signal session authenticity: capture → score → decide", small_s)],
+    [Paragraph("Edge bot controls", body_s), Paragraph("May help mitigate automated traffic; not a full session-risk evaluation", small_s)],
+    [Paragraph("Document verification", body_s), Paragraph("Can support onboarding identity checks; TrustLayer does not verify documents", small_s)],
+    [Paragraph("Proof-of-personhood", body_s), Paragraph("Aims at uniqueness; TrustLayer does not establish unique personhood", small_s)],
+    [Paragraph("TrustLayer", body_s), Paragraph("Evaluates available session-risk signals under customer policy; validate each use case", small_s)],
 ], colWidths=[1.7*inch, (PAGE_W - 2*MARGIN - 1.7*inch)])
 diff.setStyle(TableStyle([
     ("VALIGN", (0,0), (-1,-1), "TOP"),
@@ -134,10 +131,10 @@ story.append(Spacer(1, 5))
 story.append(HRFlowable(width="100%", thickness=1, color=LINE, spaceAfter=5))
 story.append(Paragraph("Help us get into Y Combinator", h2_s))
 story.append(Paragraph(
-    "We're applying to YC to build the trust layer of the AI internet. If you believe the internet needs a "
-    "programmable way to know there's a real human on the other side of a call, message, or transaction — please "
-    "refer us. In an era of AI and deepfakes, protecting people starts with knowing who — and what — is really on "
-    "the other end of the line.",
+    "We're applying to YC to explore session-risk infrastructure. If you know product teams with costly manual "
+    "review or impersonation workflows who are willing to help validate this problem and a consent-aware pilot, "
+    "please refer us. We are looking for evidence about the buyer, the measurable outcome, and the safeguards the "
+    "workflow requires.",
     body_s,
 ))
 story.append(Spacer(1, 4))

@@ -1,7 +1,7 @@
 {
   "name": "@trustlayer/sdk",
   "version": "0.1.0",
-  "description": "TrustLayer SDK — prove the other side is a real human",
+  "description": "TrustLayer SDK for consent-aware session risk signals and evaluation",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -37,7 +37,7 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsup",
