@@ -69,3 +69,33 @@ describe("ApiClient retries", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("ApiClient project keys", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("sends the explicitly selected project ID with key generation", async () => {
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({
+        public_key: "tl_public_test",
+        secret_key: "tl_secret_test",
+        project_id: "proj_test",
+        name: "Browser",
+        warning: "Store the secret key securely.",
+        created_at: "2025-01-01T00:00:00Z",
+      }), { status: 201 })
+    );
+    const client = new ApiClient(
+      { apiKey: "tl_secret_test", apiUrl: "https://api.example.test" },
+      new Logger(false)
+    );
+
+    await client.generateKeys("Browser", "proj_test");
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0][1]?.body).toBe(
+      JSON.stringify({ name: "Browser", project_id: "proj_test" })
+    );
+  });
+});

@@ -228,7 +228,7 @@ export class TrustLayer {
     }
   }
 
-  generateKeys(name: string, projectId?: string): Promise<GenerateKeysResponse> {
+  generateKeys(name: string, projectId: string): Promise<GenerateKeysResponse> {
     return this.apiClient.generateKeys(name, projectId);
   }
 

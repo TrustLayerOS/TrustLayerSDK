@@ -141,7 +141,7 @@ export class ApiClient {
 
   // ─── Auth / keys (secret key or JWT) ───────────────────────────────────────
 
-  async generateKeys(name: string, projectId?: string): Promise<GenerateKeysResponse> {
+  async generateKeys(name: string, projectId: string): Promise<GenerateKeysResponse> {
     return this.request<GenerateKeysResponse>("POST", "/v1/auth/keys", {
       name,
       project_id: projectId,

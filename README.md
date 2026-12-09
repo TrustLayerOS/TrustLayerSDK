@@ -97,7 +97,9 @@ pip install trustlayer
 | Public | `tl_public_…` | Browser / mobile client |
 | Secret | `tl_secret_…` | Server only |
 
-Create keys in the TrustLayerOS dashboard or via `POST /v1/auth/keys`.
+Create a project first, then create keys in that project from its dashboard or via
+`POST /v1/auth/keys` with both `name` and `project_id`. Signup does not create a
+project automatically, and key generation never picks or creates one for you.
 
 ---
 

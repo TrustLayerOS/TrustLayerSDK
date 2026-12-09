@@ -322,17 +322,15 @@ class TrustLayer:
 
     # ── Auth / key management ─────────────────────────────────────────────────
 
-    def generate_keys(self, name: str, project_id: Optional[str] = None) -> GenerateKeysResponse:
+    def generate_keys(self, name: str, project_id: str) -> GenerateKeysResponse:
         """
         Generate a new public + secret API key pair.
-        Requires a secret key to authenticate this call.
+        Requires a secret key to authenticate this call and an existing project.
 
         :param name: Human-readable label for the key pair.
-        :param project_id: Associate with an existing project (optional).
+        :param project_id: ID of the existing project to associate with the keys.
         """
-        body: dict[str, Any] = {"name": name}
-        if project_id:
-            body["project_id"] = project_id
+        body: dict[str, Any] = {"name": name, "project_id": project_id}
         return self._http.post(
             "/v1/auth/keys",
             body=body,
